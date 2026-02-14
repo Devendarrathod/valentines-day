@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You Complete Me | Potti</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            /* Deep, romantic velvet burgundy background */
+            background: radial-gradient(circle at center, #5e001f 0%, #1a0005 100%);
+            font-family: 'Playfair Display', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Floating Hearts Background --- */
+        #background-hearts {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* --- The Container --- */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100vh; /* Full Height to center perfectly */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Initial Scene Wrapper --- */
+        #initial-scene {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Text Styling --- */
+        .greeting {
+            font-family: 'Great Vibes', cursive;
+            color: #ffd700; /* Gold */
+            font-size: 3rem;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+            
+            /* Position Absolute to keep Ring in the exact center */
+            position: absolute;
+            top: 20%;
+            width: 100%;
+            text-align: center;
+            transition: opacity 1s;
+        }
+
+        .instruction {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-family: 'Cinzel', serif;
+            
+            /* Position Absolute to keep Ring in the exact center */
+            position: absolute;
+            bottom: 20%;
+            width: 100%;
+            text-align: center;
+            transition: opacity 1s;
+        }
+
+        /* --- The Pretty Ring --- */
+        .ring-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            /* It is now in the flex center */
+        }
+
+        .ring-wrapper:active {
+            transform: scale(0.95);
+        }
+
+        /* The Gold Band */
+        .band {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid transparent; 
+            /* Metallic Gold Gradient */
+            background: linear-gradient(45deg, #b88a44, #ffeebb, #b88a44) border-box; 
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.3);
+        }
+
+        /* The Diamond Setting (Prongs) */
+        .setting {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 6px;
+            background: #b88a44;
+            border-radius: 2px;
+        }
+
+        /* The Diamond */
+        .diamond {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #dbeaff, #accaff);
+            box-shadow: 0 0 15px 4px rgba(255, 255, 255, 0.9), inset 0 0 5px rgba(255, 255, 255, 1);
+            z-index: 5;
+            animation: sparkle 2.5s infinite alternate;
+            border-radius: 1px;
+        }
+
+        /* Diamond Glints */
+        .diamond::after, .diamond::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 100%; height: 1px;
+            background: white;
+            box-shadow: 0 0 8px 1px white;
+            opacity: 0.9;
+            animation: gleam 4s infinite linear;
+        }
+        .diamond::before {
+            transform: translate(-50%, -50%) rotate(90deg);
+            height: 100%; width: 1px;
+        }
+
+        /* The "Touch Here" Pulse */
+        .pulse-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            pointer-events: none;
+        }
+
+        /* --- The Reveal Message --- */
+        .message-content {
+            display: none;
+            text-align: center;
+            color: white;
+            animation: fadeIn 2s ease forwards;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .big-love {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .deep-quote {
+            font-size: 1.25rem;
+            line-height: 1.8;
+            color: #f4f4f4;
+            font-weight: 300;
+            margin-bottom: 30px;
+            font-style: italic;
+            border-left: 2px solid #d4af37;
+            padding-left: 20px;
+            text-align: left;
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .highlight {
+            color: #ffd700;
+            font-weight: 400;
+        }
+
+        .signature {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            color: #d4af37;
+            margin-top: 10px;
+            display: inline-block;
+            border-top: 1px solid rgba(212, 175, 55, 0.4);
+            padding-top: 15px;
+        }
+
+        /* Animations */
+        @keyframes sparkle {
+            0% { box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.7); }
+            100% { box-shadow: 0 0 25px 8px rgba(255, 255, 255, 1); }
+        }
+
+        @keyframes gleam {
+            0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.5); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) rotate(360deg) scale(0.5); opacity: 0.5; }
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.4; }
+            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Flash Effect */
+        #flash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="flash"></div>
+    <div id="background-hearts"></div>
+
+    <div class="container">
+        
+        <div id="initial-scene">
+            <div class="greeting">My dearest Potti...</div>
+            
+            <div class="ring-wrapper" onclick="acceptRing()" id="the-ring">
+                <div class="diamond"></div>
+                <div class="setting"></div>
+                <div class="band"></div>
+                <div class="pulse-center"></div>
+            </div>
+
+            <div class="instruction">Tap the ring to see what you mean to me</div>
+        </div>
+
+        <div class="message-content" id="final-message">
+            <div class="big-love">You Complete Me</div>
+            <div class="deep-quote">
+                "In this vast world, my heart was just a quiet echo until you gave it a voice. You are the rhythm to my heart and the peace to my soul. <br><br>
+                Seven years, thousands of miles, and countless dreams later, I have realized one beautiful truth: <span class="highlight">I am only whole when I am yours.</span> You don't just fill my life, Potti—you are my life."
+            </div>
+            <div class="signature">FOREVER YOURS, KANNA</div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        // Soft floating hearts background
+        const bg = document.getElementById('background-hearts');
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'absolute';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.opacity = Math.random() * 0.5;
+            heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+            heart.style.animation = `floatUp ${Math.random() * 5 + 5}s linear forwards`;
+            bg.appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 10000);
+        }
+        setInterval(createHeart, 800);
+
+        // Add CSS for heart float
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes floatUp {
+                to { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Interaction Logic
+        function acceptRing() {
+            const initialScene = document.getElementById('initial-scene');
+            const finalMessage = document.getElementById('final-message');
+            const flash = document.getElementById('flash');
+
+            // 1. White Flash
+            flash.style.opacity = '1';
+
+            // 2. Swap Content
+            setTimeout(() => {
+                initialScene.style.display = 'none';
+                finalMessage.style.display = 'block';
+                flash.style.opacity = '0';
+
+                // 3. Romantic Confetti (Gold & Red)
+                const duration = 5 * 1000;
+                const end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 3,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#ffd700', '#ff0a54', '#ffffff'],
+                        shapes: ['circle', 'square'], 
+                        scalar: 1.2
+                    });
+                    confetti({
+                        particleCount: 3,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#ffd700', '#ff0a54', '#ffffff'],
+                        shapes: ['circle', 'square'],
+                        scalar: 1.2
+                    });
+
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
